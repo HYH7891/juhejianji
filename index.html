@@ -433,7 +433,7 @@
       <a href="#faq">常见问题</a>
     </nav>
     <div class="nav-actions">
-      <a class="btn btn-dark" href="https://github.com/HYH7891/DouJian" target="_blank" rel="noopener">
+      <a class="btn btn-dark" href="https://github.com/HYH7891/juhejianji" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.17c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.4-2.71 5.38-5.29 5.67.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
         源码
       </a>
@@ -657,12 +657,12 @@
         <h2 class="serif">现在，<br>开始剪第一支。</h2>
         <p>下载安装版或便携版。安装包自带 .NET 与 Windows App Runtime，不需要另装运行环境；所有素材只在本机处理。</p>
         <div class="download-actions">
-          <a id="downloadSetup" class="btn btn-white" href="https://github.com/HYH7891/DouJian/releases/latest/download/%E8%81%9A%E5%90%88%E5%89%AA%E8%BE%91%E5%AE%89%E8%A3%85%E7%A8%8B%E5%BA%8F.exe" target="_blank" rel="noopener">
+          <a id="downloadSetup" class="btn btn-white" href="https://github.com/HYH7891/juhejianji/releases/latest/download/%E8%81%9A%E5%90%88%E5%89%AA%E8%BE%91%E5%AE%89%E8%A3%85%E7%A8%8B%E5%BA%8F.exe" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 21h14"/></svg>
             下载安装版
           </a>
-          <a id="downloadPortable" class="btn btn-ghost" href="https://github.com/HYH7891/DouJian/releases/latest/download/%E8%81%9A%E5%90%88%E5%89%AA%E8%BE%91-V1.10.8.zip" target="_blank" rel="noopener">下载便携版</a>
-          <a class="btn btn-ghost" href="https://github.com/HYH7891/DouJian" target="_blank" rel="noopener">查看源码</a>
+          <a id="downloadPortable" class="btn btn-ghost" href="https://github.com/HYH7891/juhejianji/releases/latest/download/%E8%81%9A%E5%90%88%E5%89%AA%E8%BE%91-V1.10.8.zip" target="_blank" rel="noopener">下载便携版</a>
+          <a class="btn btn-ghost" href="https://github.com/HYH7891/juhejianji" target="_blank" rel="noopener">查看源码</a>
         </div>
       </div>
       <div class="download-side">
@@ -728,7 +728,7 @@
       </div>
       <div class="foot-links">
         <div class="foot-col"><b>PRODUCT</b><a href="#features">功能</a><a href="#workflow">工作流</a><a href="#download">下载</a></div>
-        <div class="foot-col"><b>RESOURCE</b><a href="https://github.com/HYH7891/DouJian" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/HYH7891/DouJian/issues" target="_blank" rel="noopener">反馈问题</a><a href="#faq">常见问题</a></div>
+        <div class="foot-col"><b>RESOURCE</b><a href="https://github.com/HYH7891/juhejianji" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/HYH7891/juhejianji/issues" target="_blank" rel="noopener">反馈问题</a><a href="#faq">常见问题</a></div>
       </div>
     </div>
     <div class="foot-bottom">
@@ -781,7 +781,7 @@
     const version = document.getElementById('latestVersion');
     const sync = document.getElementById('releaseSync');
     if (!setup || !portable) return;
-    fetch('https://api.github.com/repos/HYH7891/DouJian/releases/latest', { cache: 'no-store' })
+    fetch('https://api.github.com/repos/HYH7891/juhejianji/releases/latest', { cache: 'no-store' })
       .then(r => r.ok ? r.json() : Promise.reject(new Error('release unavailable')))
       .then(release => {
         const assets = Array.isArray(release.assets) ? release.assets : [];
