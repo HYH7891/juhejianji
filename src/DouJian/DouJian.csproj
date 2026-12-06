@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>聚合剪辑</AssemblyName>
+    <RootNamespace>DouJian</RootNamespace>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Version>1.2.0</Version>
+    <Product>聚合剪辑 · 新手视频剪辑</Product>
+    <Company>聚合剪辑</Company>
+    <Copyright>Copyright © 2026</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\tools\ffmpeg.exe" Link="ffmpeg.exe" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\testmedia\test1.mp4" Link="samples\sample.mp4" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\testmedia\testimg.png" Link="samples\sample.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\testmedia\testmusic.m4a" Link="samples\sample.m4a" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
+
