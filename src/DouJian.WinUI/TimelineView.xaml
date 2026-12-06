@@ -1,0 +1,39 @@
+<UserControl
+    x:Class="DouJian.TimelineView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid x:Name="Root" Background="Transparent">
+        <ScrollViewer x:Name="Scroll"
+                      HorizontalScrollBarVisibility="Auto"
+                      HorizontalScrollMode="Enabled"
+                      VerticalScrollBarVisibility="Disabled"
+                      VerticalScrollMode="Disabled"
+                      ZoomMode="Disabled"
+                      AllowDrop="True" DragOver="Scroll_DragOver" Drop="Scroll_Drop">
+            <Grid x:Name="TimelineContent" Height="226" Width="1200" Background="Transparent">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="30" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Background="{StaticResource RulerBarBrush}" CornerRadius="7" />
+                <Canvas x:Name="RulerCanvas" Grid.Row="0" Height="30" Background="Transparent" />
+
+                <ScrollViewer x:Name="LaneScroll" Grid.Row="1"
+                              HorizontalScrollBarVisibility="Disabled"
+                              HorizontalScrollMode="Disabled"
+                              VerticalScrollBarVisibility="Auto"
+                              VerticalScrollMode="Enabled"
+                              ZoomMode="Disabled">
+                    <Grid x:Name="LaneContent" Height="192" Width="1200" Background="Transparent">
+                        <Grid x:Name="LaneGrid" />
+                        <Canvas x:Name="ClipCanvas" Background="Transparent" />
+                    </Grid>
+                </ScrollViewer>
+
+                <Canvas x:Name="PlayheadCanvas" Grid.RowSpan="2" Height="226" IsHitTestVisible="False" />
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
