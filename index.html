@@ -3,6 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f1e8" id="themeColor">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('juhe-theme');
+      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved === 'light' || saved === 'dark' ? saved : (dark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
 <title>聚合剪辑 · 把灵感剪成作品</title>
 <meta name="description" content="聚合剪辑是一款面向新手的 Windows 本地视频剪辑工具。主轨 + 多条副轨、音频波形、文字朗读，拖进来就能剪。免费、无广告、素材不上传。">
 <meta property="og:title" content="聚合剪辑 · 把灵感剪成作品">
@@ -26,6 +39,39 @@
     --card:#fffdf8;
     --radius:24px;
     --shadow:0 24px 60px rgba(40,28,90,.10);
+    --header-bg:rgba(245,241,232,.78);
+    --header-bg-solid:rgba(245,241,232,.94);
+    --text-soft:#514b60;
+    --text-nav:#3d3849;
+    --dot:rgba(21,19,28,.13);
+    --tint-purple:#f2efff;
+    --tint-purple-2:#f0ebff;
+    --soft-white:rgba(255,255,255,.62);
+    --progress-track:#e7e2d7;
+  }
+  html[data-theme="dark"]{
+    color-scheme:dark;
+    --paper:#0e0c13;
+    --paper-2:#141119;
+    --ink:#f3f0f8;
+    --muted:#a39caf;
+    --purple:#8f76ff;
+    --purple-deep:#7a5cff;
+    --purple-soft:#281f42;
+    --lime:#d9ff7a;
+    --line:rgba(255,255,255,.11);
+    --line-strong:rgba(255,255,255,.2);
+    --card:#191521;
+    --shadow:0 24px 60px rgba(0,0,0,.35);
+    --header-bg:rgba(14,12,19,.78);
+    --header-bg-solid:rgba(14,12,19,.94);
+    --text-soft:#d2ccdc;
+    --text-nav:#d8d2e2;
+    --dot:rgba(255,255,255,.14);
+    --tint-purple:#211a35;
+    --tint-purple-2:#231b39;
+    --soft-white:rgba(255,255,255,.06);
+    --progress-track:#302a3d;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -50,20 +96,20 @@
   /* ---------- 顶部导航 ---------- */
   .site-header{
     position:sticky;top:0;z-index:60;
-    background:rgba(245,241,232,.78);
+    background:var(--header-bg);
     border-bottom:1px solid transparent;
     backdrop-filter:blur(18px);
     -webkit-backdrop-filter:blur(18px);
     transition:border-color .25s ease,background .25s ease;
   }
-  .site-header.scrolled{border-bottom-color:var(--line);background:rgba(245,241,232,.92)}
+  .site-header.scrolled{border-bottom-color:var(--line);background:var(--header-bg-solid)}
   .nav{height:78px;display:flex;align-items:center;justify-content:space-between;gap:24px}
   .brand{display:flex;align-items:center;gap:11px;min-width:0}
   .brand img{width:38px;height:38px;border-radius:11px;box-shadow:0 6px 18px rgba(106,75,255,.24)}
   .brand-text{display:flex;flex-direction:column;line-height:1.05}
   .brand-text strong{font-size:18px;letter-spacing:.06em}
   .brand-text span{font-size:8px;letter-spacing:.28em;color:var(--muted);margin-top:4px}
-  .nav-links{display:flex;align-items:center;gap:30px;font-size:14px;color:#3d3849}
+  .nav-links{display:flex;align-items:center;gap:30px;font-size:14px;color:var(--text-nav)}
   .nav-links a{position:relative;padding:6px 0}
   .nav-links a::after{
     content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;
@@ -89,6 +135,16 @@
   .menu-btn span{display:block;width:18px;height:1.5px;background:var(--ink);position:relative}
   .menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0;width:18px;height:1.5px;background:var(--ink)}
   .menu-btn span::before{top:-6px}.menu-btn span::after{top:6px}
+  .theme-btn{
+    width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);
+    background:var(--soft-white);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:transform .2s ease,background .2s ease,border-color .2s ease;flex:none;
+  }
+  .theme-btn:hover{transform:translateY(-2px);border-color:var(--purple)}
+  .theme-btn svg{width:17px;height:17px}
+  .theme-btn .icon-sun{display:none}
+  html[data-theme="dark"] .theme-btn .icon-sun{display:block}
+  html[data-theme="dark"] .theme-btn .icon-moon{display:none}
   .mobile-menu{display:none;padding:8px 0 22px;border-top:1px solid var(--line)}
   .mobile-menu a{display:block;padding:13px 0;font-size:16px;border-bottom:1px solid rgba(21,19,28,.06)}
   .mobile-menu .btn{margin-top:16px;width:100%}
@@ -363,6 +419,45 @@
   .foot-bottom span{display:flex;align-items:center;gap:7px}
   .foot-bottom i{width:5px;height:5px;border-radius:50%;background:var(--lime);display:inline-block}
 
+  /* ---------- 深色自适应 ---------- */
+  html[data-theme="dark"] .eyebrow{background:rgba(255,255,255,.05);color:var(--text-soft)}
+  html[data-theme="dark"] .eyebrow b{background:#f5f1e8;color:#15131c}
+  html[data-theme="dark"] .hero-lead{color:var(--text-soft)}
+  html[data-theme="dark"] .hero-grid{background-image:radial-gradient(var(--dot) 1px,transparent 1px)}
+  html[data-theme="dark"] .float-tag{background:rgba(25,21,33,.94);border-color:var(--line);color:var(--ink)}
+  html[data-theme="dark"] .float-tag small{color:var(--muted)}
+  html[data-theme="dark"] .hero-stamp{color:#15131c}
+  html[data-theme="dark"] .marquee{background:rgba(255,255,255,.03)}
+  html[data-theme="dark"] .marquee-track span{color:var(--muted)}
+  html[data-theme="dark"] .card-timeline,
+  html[data-theme="dark"] .showcase,
+  html[data-theme="dark"] .showcase-notes div,
+  html[data-theme="dark"] footer{background:#09070d}
+  html[data-theme="dark"] .card-timeline{border-color:rgba(255,255,255,.14)}
+  html[data-theme="dark"] .btn-dark{background:#f5f1e8;color:#15131c}
+  html[data-theme="dark"] .btn-dark:hover{box-shadow:0 12px 26px rgba(0,0,0,.35)}
+  html[data-theme="dark"] .btn-white{background:#f5f1e8;color:#15131c}
+  html[data-theme="dark"] .btn-ghost{border-color:var(--line-strong)}
+  html[data-theme="dark"] .wave-box{background:var(--tint-purple);border-color:rgba(143,118,255,.24)}
+  html[data-theme="dark"] .wave-top{color:var(--muted)}
+  html[data-theme="dark"] .card-text{background:var(--tint-purple-2);border-color:rgba(143,118,255,.25)}
+  html[data-theme="dark"] .speech{background:var(--card);border-color:rgba(143,118,255,.24);color:var(--ink)}
+  html[data-theme="dark"] .speech::after{background:var(--card);border-color:rgba(143,118,255,.24)}
+  html[data-theme="dark"] .voice-row b{color:var(--ink)}
+  html[data-theme="dark"] .voice-row small{color:var(--muted)}
+  html[data-theme="dark"] .export-panel{background:var(--card);border-color:var(--line)}
+  html[data-theme="dark"] .progress{background:var(--progress-track)}
+  html[data-theme="dark"] .export-badge{background:rgba(40,120,70,.22);color:#8ff0b4}
+  html[data-theme="dark"] .export-badge::before{background:#4ade80}
+  html[data-theme="dark"] .check-list span{color:var(--text-soft)}
+  html[data-theme="dark"] .check-list i::before{border-color:#15131c}
+  html[data-theme="dark"] .step-icon .line{border-color:rgba(143,118,255,.4)}
+  html[data-theme="dark"] .step-icon .line i:nth-child(3){background:#4d4560}
+  html[data-theme="dark"] .mobile-menu a{border-bottom-color:rgba(255,255,255,.07)}
+  html[data-theme="dark"] summary .plus::before,
+  html[data-theme="dark"] summary .plus::after{background:#15131c}
+  html[data-theme="dark"] ::selection{background:var(--lime);color:#15131c}
+
   /* ---------- 响应式 ---------- */
   @media (max-width: 1020px){
     .hero-inner{grid-template-columns:1fr;gap:30px;min-height:auto}
@@ -433,6 +528,10 @@
       <a href="#faq">常见问题</a>
     </nav>
     <div class="nav-actions">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 6.6 6.6 0 0 0 21 12.8Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
       <a class="btn btn-dark" href="https://github.com/HYH7891/juhejianji" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.17c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.29-5.27-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.4-2.71 5.38-5.29 5.67.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
         源码
@@ -456,7 +555,7 @@
   <div class="hero-bg"><div class="hero-grid"></div></div>
   <div class="wrap hero-inner">
     <div class="hero-copy reveal">
-      <div class="eyebrow"><b>v1.10.8</b> Windows 本地剪辑 · 免费</div>
+      <div class="eyebrow"><b id="heroVersion">v1.10.8</b> Windows 本地剪辑 · 免费</div>
       <h1 class="serif">把灵感，<br>剪成<em>作品</em>。</h1>
       <p class="hero-lead">不用学教程。把视频、图片、音频拖进来，裁一刀，加一行字，然后导出。所有处理都在你的电脑上完成。</p>
       <div class="hero-actions">
@@ -662,6 +761,7 @@
             下载安装版
           </a>
           <a id="downloadPortable" class="btn btn-ghost" href="https://ghfast.top/https://github.com/HYH7891/juhejianji/releases/download/v1.10.8/-V1.10.8.zip" target="_blank" rel="noopener">下载便携版</a>
+          <a id="downloadAndroid" class="btn btn-ghost" href="https://github.com/HYH7891/juhejianji" target="_blank" rel="noopener" hidden>安卓版（开发中）</a>
           <a class="btn btn-ghost" href="https://github.com/HYH7891/juhejianji" target="_blank" rel="noopener">查看源码</a>
         </div>
       </div>
@@ -739,6 +839,37 @@
 </footer>
 
 <script>
+  /* 深浅色：自动跟随系统，点击后记住手动选择 */
+  (function () {
+    const root = document.documentElement;
+    const btn = document.getElementById('themeBtn');
+    const meta = document.getElementById('themeColor');
+    const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const paint = (theme, persist) => {
+      root.setAttribute('data-theme', theme);
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e0c13' : '#f5f1e8');
+      if (btn) {
+        const dark = theme === 'dark';
+        btn.setAttribute('aria-label', dark ? '切换到浅色模式' : '切换到深色模式');
+        btn.setAttribute('title', dark ? '切换到浅色模式' : '切换到深色模式');
+      }
+      if (persist) { try { localStorage.setItem('juhe-theme', theme); } catch (e) {} }
+    };
+    paint(root.getAttribute('data-theme') || 'light', false);
+    if (btn) btn.addEventListener('click', () => {
+      paint(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+    });
+    if (media) {
+      const onChange = (e) => {
+        let saved = null;
+        try { saved = localStorage.getItem('juhe-theme'); } catch (err) {}
+        if (!saved) paint(e.matches ? 'dark' : 'light', false);
+      };
+      if (media.addEventListener) media.addEventListener('change', onChange);
+      else if (media.addListener) media.addListener(onChange);
+    }
+  })();
+
   /* 顶部导航滚动状态 */
   const header = document.querySelector('.site-header');
   const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 12);
@@ -778,7 +909,9 @@
   (function () {
     const setup = document.getElementById('downloadSetup');
     const portable = document.getElementById('downloadPortable');
+    const android = document.getElementById('downloadAndroid');
     const version = document.getElementById('latestVersion');
+    const heroVersion = document.getElementById('heroVersion');
     const sync = document.getElementById('releaseSync');
     const GH_PROXY = 'https://ghfast.top/';
     if (!setup || !portable) return;
@@ -788,12 +921,21 @@
         const assets = Array.isArray(release.assets) ? release.assets : [];
         const exe = assets.find(a => /\.exe$/i.test(a.name));
         const zip = assets.find(a => /\.zip$/i.test(a.name));
+        const apk = assets.find(a => /\.apk$/i.test(a.name));
         if (exe) setup.href = GH_PROXY + exe.browser_download_url;
         if (zip) portable.href = GH_PROXY + zip.browser_download_url;
+        // 安卓版还没做，下载入口保持隐藏，避免把网页外壳当成安卓剪辑器发出去。
+        if (apk && android) {
+          android.href = GH_PROXY + apk.browser_download_url;
+          android.hidden = false;
+        }
         if (release.tag_name && version) version.textContent = release.tag_name;
+        if (release.tag_name && heroVersion) heroVersion.textContent = release.tag_name;
         if (sync) sync.textContent = '已同步 GitHub 最新发布，下载已走加速通道。';
       })
       .catch(() => {});
   })();</script>
 </body>
 </html>
+
+
