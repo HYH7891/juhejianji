@@ -172,12 +172,39 @@
       const url = URL.createObjectURL(file);
       const v = document.createElement('video');
       v.preload = 'metadata';
+      v.playsInline = true;
       v.src = url;
-      const done = () => resolve({ url, duration: Math.max(0.2, v.duration || 0) });
-      v.onloadedmetadata = done;
-      v.onerror = () => resolve({ url, duration: 0, failed: true });
-      setTimeout(done, 4000);
+      let settled = false;
+      const finish = (failed) => {
+        if (settled) return;
+        settled = true;
+        resolve({ url, duration: Math.max(0, v.duration || 0), failed });
+      };
+      v.onloadedmetadata = () => finish(false);
+      v.onerror = () => finish(true);
+      // 慢设备上 12 秒还读不出元数据才放弃，放弃了后面也会补
+      setTimeout(() => finish(false), 12000);
     });
+  }
+
+  function attachMetaFix(clip) {
+    const v = ensureVideo(clip);
+    const fix = () => {
+      if (isFinite(v.duration) && v.duration > 0 && Math.abs(v.duration - clip.duration) > 0.05) {
+        const ratio = clip.duration > 0 ? clip.out / clip.duration : 1;
+        clip.duration = v.duration;
+        clip.out = clip.in + Math.max(0.1, v.duration - clip.in);
+        renderAll();
+        drawFrameAt(clipStartOf(clip));
+        return true;
+      }
+      return false;
+    };
+    ['loadedmetadata', 'durationchange', 'loadeddata'].forEach(ev => v.addEventListener(ev, fix));
+    v.addEventListener('seeked', () => {
+      if (clip.id === selectedId || locate(0) === clip) drawVideoToCanvas(v);
+    });
+    fix();
   }
 
   async function importFiles(fileList) {
@@ -186,15 +213,17 @@
     setStatus('正在读取 ' + files.length + ' 个素材…');
     for (const file of files) {
       const info = await probe(file);
-      if (info.failed || info.duration <= 0) { toast(file.name + ' 读不出时长，已跳过'); continue; }
-      clips.push({
+      if (info.failed) { toast(file.name + ' 读不出文件，已跳过'); continue; }
+      const clip = {
         id: Math.random().toString(36).slice(2),
         name: file.name,
         url: info.url,
-        duration: info.duration,
+        duration: info.duration > 0 ? info.duration : 0.2,
         in: 0,
-        out: info.duration
-      });
+        out: info.duration > 0 ? info.duration : 0.2
+      };
+      clips.push(clip);
+      attachMetaFix(clip);
     }
     selectedId = clips.length ? clips[clips.length - 1].id : null;
     renderAll();
