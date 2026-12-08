@@ -377,6 +377,23 @@
   .download-actions .btn-white{height:52px;padding:0 24px;font-size:15px}
   .download-actions .btn-ghost{height:52px;border-color:rgba(255,255,255,.35);color:#fff}
   .download-actions .btn-ghost:hover{background:rgba(255,255,255,.1)}
+  .dl-split{position:relative;display:inline-flex;align-items:stretch;border-radius:999px}
+  .dl-split .dl-main{display:inline-flex;align-items:center;gap:10px;height:54px;padding:0 22px;
+    border-radius:999px 0 0 999px;background:#fff;color:var(--ink);font-weight:600;font-size:15px;
+    text-decoration:none;box-shadow:0 10px 26px rgba(19,10,52,.18)}
+  .dl-split .dl-main svg{width:18px;height:18px}
+  .dl-split .dl-arrow{width:54px;height:54px;border-radius:0 999px 999px 0;background:#fff;border:none;
+    border-left:1px solid rgba(0,0,0,.09);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .dl-split .dl-arrow svg{width:16px;height:16px;color:var(--ink);transition:transform .18s}
+  .dl-split.open .dl-arrow svg{transform:rotate(180deg)}
+  .dl-menu{position:absolute;left:0;top:calc(100% + 10px);min-width:290px;background:#fff;color:#15131c;
+    border-radius:16px;padding:8px;box-shadow:0 22px 54px rgba(8,4,20,.38);display:none;z-index:30}
+  .dl-split.open .dl-menu{display:block}
+  .dl-menu a{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:11px 12px;
+    border-radius:11px;text-decoration:none;color:inherit}
+  .dl-menu a:hover{background:rgba(19,10,52,.07)}
+  .dl-menu .nm{font-size:14px;font-weight:600}
+  .dl-menu .mt{font-size:11px;color:#6d6880}
   .dl-card{background:rgba(20,12,50,.28);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:24px;backdrop-filter:blur(10px)}
   .dl-card-top{display:flex;align-items:center;gap:12px;padding-bottom:17px;border-bottom:1px solid rgba(255,255,255,.16)}
   .dl-card-top img{width:42px;height:42px;border-radius:11px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
@@ -500,6 +517,9 @@
     .download{padding:10px 0 72px}
     .download-card{padding:30px 24px;border-radius:24px}
     .download-actions .btn{width:100%}
+    .dl-split{width:100%}
+    .dl-split .dl-main{flex:1;justify-content:center;border-radius:999px 0 0 999px}
+    .dl-menu{min-width:0;width:100%}
     .foot-top{flex-direction:column;gap:34px}
     .foot-links{gap:40px}
     .foot-bottom{flex-direction:column;gap:10px}
@@ -545,7 +565,7 @@
     <a href="#workflow">工作流</a>
     <a href="#download">下载</a>
     <a href="#faq">常见问题</a>
-    <a class="btn btn-purple" href="#download">下载 Windows 版</a>
+    <a class="btn btn-purple" href="#download"><span id="menuDlLabel">下载 Windows 版</span></a>
   </div>
 </header>
 
@@ -561,7 +581,7 @@
       <div class="hero-actions">
         <a class="btn btn-purple" href="#download">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 21h14"/></svg>
-          下载 Windows 版
+          <span id="heroDlLabel">下载 Windows 版</span>
         </a>
         <a class="btn btn-ghost" href="#features">看看能做什么</a>
       </div>
@@ -756,13 +776,21 @@
         <h2 class="serif">现在，<br>开始剪第一支。</h2>
         <p>下载安装版或便携版。安装包自带 .NET 与 Windows App Runtime，不需要另装运行环境；所有素材只在本机处理。</p>
         <div class="download-actions">
-          <a id="downloadSetup" class="btn btn-white" href="https://ghfast.top/https://github.com/HYH7891/juhejianji/releases/download/v1.10.8/-V1.10.8.exe" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 21h14"/></svg>
-            下载安装版
-          </a>
-          <a id="downloadPortable" class="btn btn-ghost" href="https://ghfast.top/https://github.com/HYH7891/juhejianji/releases/download/v1.10.8/-V1.10.8.zip" target="_blank" rel="noopener">下载便携版</a>
-          <a id="downloadAndroid" class="btn btn-ghost" href="android/juhejianji-1.12.0.apk" download>下载安卓版 APK</a>
-          <a class="btn btn-ghost" href="editor/">在线版 · 打开就能剪</a>
+          <div class="dl-split" id="dlSplit">
+            <a class="dl-main" id="dlMain" href="https://ghfast.top/https://github.com/HYH7891/juhejianji/releases/download/v1.10.8/-V1.10.8.exe" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 21h14"/></svg>
+              <span id="dlMainLabel">下载安装版</span>
+            </a>
+            <button class="dl-arrow" id="dlArrow" aria-label="选择其它版本" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="dl-menu" id="dlMenu">
+              <a id="dlOptSetup" href="https://ghfast.top/https://github.com/HYH7891/juhejianji/releases/download/v1.10.8/-V1.10.8.exe" target="_blank" rel="noopener"><span class="nm">Windows 安装版</span><span class="mt">约 264 MB · 自动装运行库</span></a>
+              <a id="dlOptPortable" href="https://ghfast.top/https://github.com/HYH7891/juhejianji/releases/download/v1.10.8/-V1.10.8.zip" target="_blank" rel="noopener"><span class="nm">Windows 便携版</span><span class="mt">免安装 zip</span></a>
+              <a id="dlOptAndroid" href="android/juhejianji-1.12.0.apk" download><span class="nm">安卓版 APK</span><span class="mt">Android 8+ · 1.12.0</span></a>
+              <a href="editor/"><span class="nm">在线版</span><span class="mt">浏览器里直接剪</span></a>
+            </div>
+          </div>
           <a class="btn btn-ghost" href="https://github.com/HYH7891/juhejianji" target="_blank" rel="noopener">查看源码</a>
         </div>
       </div>
@@ -907,16 +935,55 @@
   } else {
     items.forEach(el => el.classList.add('in'));
   }
-  /* 下载包与 GitHub 最新 Release 同步 */
+  /* 下载入口：自动识别系统 + 折叠下拉 */
   (function () {
-    const setup = document.getElementById('downloadSetup');
-    const portable = document.getElementById('downloadPortable');
-    const android = document.getElementById('downloadAndroid');
+    const split = document.getElementById('dlSplit');
+    const arrow = document.getElementById('dlArrow');
+    const menu = document.getElementById('dlMenu');
+    const main = document.getElementById('dlMain');
+    const mainLabel = document.getElementById('dlMainLabel');
+    const optSetup = document.getElementById('dlOptSetup');
+    const optPortable = document.getElementById('dlOptPortable');
+    const optAndroid = document.getElementById('dlOptAndroid');
     const version = document.getElementById('latestVersion');
     const heroVersion = document.getElementById('heroVersion');
     const sync = document.getElementById('releaseSync');
+    const heroLabel = document.getElementById('heroDlLabel');
+    const menuLabel = document.getElementById('menuDlLabel');
     const GH_PROXY = 'https://ghfast.top/';
-    if (!setup || !portable) return;
+
+    /* 系统识别 */
+    const ua = navigator.userAgent || '';
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const label = isAndroid ? '下载安卓版' : (isIOS ? '下载安卓版' : '下载 Windows 版');
+    if (isAndroid || isIOS) {
+      if (mainLabel) mainLabel.textContent = '下载安卓版 APK';
+      if (main && optAndroid) main.href = optAndroid.href;
+      if (main) { main.removeAttribute('target'); main.setAttribute('download', ''); }
+      if (heroLabel) heroLabel.textContent = '下载安卓版';
+      if (menuLabel) menuLabel.textContent = '下载安卓版';
+      const kicker = document.querySelector('.download .kicker');
+      if (kicker) kicker.textContent = 'DOWNLOAD FOR ANDROID';
+      const sysRow = document.querySelector('.dl-meta div:nth-child(3) strong');
+      if (sysRow) sysRow.textContent = 'Android 8+';
+      const archRow = document.querySelector('.dl-meta div:nth-child(4) strong');
+      if (archRow) archRow.textContent = 'arm64 / armv7';
+    }
+
+    /* 下拉折叠 */
+    if (split && arrow && menu) {
+      const toggle = (open) => {
+        split.classList.toggle('open', open);
+        arrow.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      arrow.addEventListener('click', (e) => { e.stopPropagation(); toggle(!split.classList.contains('open')); });
+      document.addEventListener('click', (e) => { if (!split.contains(e.target)) toggle(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); });
+    }
+
+    /* 与 GitHub 最新 Release 同步 */
+    if (!main || !optSetup || !optPortable) return;
     fetch('https://api.github.com/repos/HYH7891/juhejianji/releases/latest', { cache: 'no-store' })
       .then(r => r.ok ? r.json() : Promise.reject(new Error('release unavailable')))
       .then(release => {
@@ -924,10 +991,9 @@
         const exe = assets.find(a => /\.exe$/i.test(a.name));
         const zip = assets.find(a => /\.zip$/i.test(a.name));
         const apk = assets.find(a => /\.apk$/i.test(a.name));
-        if (exe) setup.href = GH_PROXY + exe.browser_download_url;
-        if (zip) portable.href = GH_PROXY + zip.browser_download_url;
-        // 安卓包放在仓库里随 Pages 一起分发，Release 里有更新包时再切过去。
-        if (apk && android) android.href = GH_PROXY + apk.browser_download_url;
+        if (exe) { optSetup.href = GH_PROXY + exe.browser_download_url; if (!isAndroid && !isIOS) main.href = optSetup.href; }
+        if (zip) optPortable.href = GH_PROXY + zip.browser_download_url;
+        if (apk && optAndroid) { optAndroid.href = GH_PROXY + apk.browser_download_url; if (isAndroid || isIOS) main.href = optAndroid.href; }
         if (release.tag_name && version) version.textContent = release.tag_name;
         if (release.tag_name && heroVersion) heroVersion.textContent = release.tag_name;
         if (sync) sync.textContent = '已同步 GitHub 最新发布，下载已走加速通道。';
