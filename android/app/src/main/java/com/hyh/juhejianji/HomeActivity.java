@@ -95,7 +95,7 @@ public class HomeActivity extends Activity {
 
         TextView d = new TextView(this);
         d.setText(desc);
-        d.setTextColor(fg == TEXT ? MUTED : fg);
+        d.setTextColor(bg == ACCENT ? Color.parseColor("#e2dbff") : MUTED);
         d.setTextSize(13);
         d.setPadding(0, dp(4), 0, dp(12));
         box.addView(d);

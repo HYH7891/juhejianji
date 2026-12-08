@@ -463,17 +463,56 @@
 
     const ext = mime.includes('mp4') ? 'mp4' : 'webm';
     const name = '聚合剪辑_' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + '.' + ext;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+    let saved = null;
+    if (window.JuheBridge && typeof window.JuheBridge.beginSave === 'function') {
+      saved = await saveToAndroid(blob, name, mime);
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
 
     exporting = false;
     document.body.classList.remove('exporting');
     exportBtn.disabled = false;
     playBtn.disabled = false;
-    setStatus('导出完成：' + name + '（' + (blob.size / 1048576).toFixed(1) + ' MB）');
-    toast('已导出 ' + name);
+    if (saved && !saved.ok) {
+      setStatus('导出失败：' + saved.msg);
+      toast('导出失败，见下方提示');
+      return;
+    }
+    setStatus('导出完成：' + name + '（' + (blob.size / 1048576).toFixed(1) + ' MB）'
+      + (saved ? '，已存到相册 Movies/聚合剪辑' : ''));
+    toast(saved ? '已保存到相册' : '已导出 ' + name);
+  }
+
+  async function saveToAndroid(blob, name, mime) {
+    try {
+      const begin = window.JuheBridge.beginSave(name, mime);
+      if (begin !== 'ok') return { ok: false, msg: '初始化失败 ' + begin };
+      const CHUNK = 512 * 1024;
+      let pos = 0;
+      while (pos < blob.size) {
+        const buf = await blob.slice(pos, pos + CHUNK).arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 8192) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+        }
+        if (!window.JuheBridge.appendChunk(btoa(bin))) {
+          return { ok: false, msg: '写入中断' };
+        }
+        pos += CHUNK;
+        setStatus('正在存到相册 ' + Math.min(100, Math.round(pos / blob.size * 100)) + '%');
+      }
+      const end = window.JuheBridge.endSave(name, mime);
+      if (end === 'ok' || end.indexOf('ok:') === 0) return { ok: true };
+      return { ok: false, msg: end };
+    } catch (e) {
+      return { ok: false, msg: String(e) };
+    }
   }
 
   exportBtn.addEventListener('click', exportVideo);
