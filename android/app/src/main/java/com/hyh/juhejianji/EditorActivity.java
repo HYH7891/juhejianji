@@ -31,7 +31,7 @@ import java.io.OutputStream;
 /** 在线编辑器容器：编辑器本体是官网上的网页版，这里只负责打开它、支持选素材和返回。 */
 public class EditorActivity extends Activity {
 
-    private static final String EDITOR_URL = "https://hyh7891.github.io/juhejianji/editor/";
+    private static final String EDITOR_URL = "https://hyh7891.github.io/juhejianji/editor/?v=115";
     private static final int REQ_PICK_FILE = 21;
 
     private WebView webView;
@@ -89,7 +89,7 @@ public class EditorActivity extends Activity {
                     String[] accept = params.getAcceptTypes();
                     intent.setType(accept != null && accept.length > 0 && accept[0].startsWith("video")
                             ? "video/*" : "*/*");
-                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, false);
                     startActivityForResult(intent, REQ_PICK_FILE);
                     return true;
                 } catch (Exception e) {
@@ -252,3 +252,10 @@ public class EditorActivity extends Activity {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 }
+
+
+
+
+
+
+
