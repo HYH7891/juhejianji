@@ -207,6 +207,7 @@
     v.addEventListener('error', () => {
       setStatus('这个视频解不出画面（错误码 ' + (v.error ? v.error.code : '?') + '），换个格式试试');
     });
+    v.addEventListener('loadeddata', () => { setStatus('素材已就绪，可以调入点出点或直接导出。'); });
     fix();
   }
 
@@ -472,6 +473,7 @@
     const total = totalLen();
 
     await new Promise((resolve) => {
+      // 用定时器推进，不用 rAF：WebView / 切后台时 rAF 会被限流，会录成空文件
       const step = () => {
         const t = (performance.now() - recStart) / 1000;
         if (t >= total) { resolve(); return; }
@@ -484,9 +486,14 @@
           drawVideoToCanvas(v);
         }
         updateTimeDisplay(t);
-        requestAnimationFrame(step);
       };
-      requestAnimationFrame(step);
+      const timer = setInterval(step, Math.round(1000 / fps));
+      const guard = setInterval(() => {
+        if ((performance.now() - recStart) / 1000 >= total + 0.5) {
+          clearInterval(timer); clearInterval(guard); resolve();
+        }
+      }, 200);
+      setTimeout(() => { clearInterval(timer); clearInterval(guard); resolve(); }, (total + 1) * 1000);
     });
 
     recorder.stop();
