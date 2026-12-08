@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -8,7 +8,7 @@
 <style>
   :root{
     --bg:#0e0c13; --panel:#171320; --panel-2:#1e1930; --line:rgba(255,255,255,.1);
-    --text:#f3f0f8; --muted:#a39caf; --purple:#7a5cff; --purple-soft:#2a2140; --lime:#d9ff7a;
+    --text:#f3f0f8; --muted:#a39caf; --purple:#7a5cff;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
@@ -16,7 +16,7 @@
   .app{display:flex;flex-direction:column;height:100vh;height:100dvh}
   header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);
     background:rgba(14,12,19,.9);position:sticky;top:0;z-index:5}
-  header .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#7a5cff,#b18cff);
+  .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#7a5cff,#b18cff);
     display:flex;align-items:center;justify-content:center;font-size:15px}
   header b{font-size:15px;letter-spacing:.04em}
   header small{color:var(--muted);font-size:11px}
@@ -32,29 +32,35 @@
   .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:10px;color:var(--muted);text-align:center;padding:20px}
   .empty b{color:var(--text);font-size:16px}
-  .timeline{border-top:1px solid var(--line);background:var(--panel);padding:8px 12px 12px}
-  .tl-head{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin-bottom:6px}
+
+  .timeline{border-top:1px solid var(--line);background:var(--panel);padding:8px 0 6px}
+  .tl-head{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);padding:0 12px 6px}
   .tl-head .bar{flex:1;height:3px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
   .tl-head .bar i{display:block;height:100%;width:0;background:var(--purple)}
-  .strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-  .clip{flex:none;min-width:96px;max-width:190px;border-radius:10px;border:1px solid var(--line);
-    background:var(--panel-2);padding:8px;cursor:pointer;position:relative}
-  .clip.sel{border-color:var(--purple);box-shadow:0 0 0 1px var(--purple)}
-  .clip .nm{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .clip .du{font-size:11px;color:var(--muted);margin-top:2px}
-  .clip .idx{position:absolute;top:6px;right:8px;font-size:10px;color:var(--muted)}
-  .inspector{border-top:1px solid var(--line);background:var(--panel);padding:10px 14px}
-  .row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:12px;color:var(--muted)}
-  .row input[type=range]{flex:1}
-  .row strong{color:var(--text);font-weight:500;min-width:46px;text-align:right}
-  .ops{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-  .status{font-size:12px;color:var(--muted);padding:0 14px 10px;min-height:18px}
+  .scroll{overflow-x:auto;overflow-y:hidden;padding:0 12px 6px;touch-action:pan-y}
+  .track{position:relative;display:flex;align-items:stretch;height:66px;min-width:100%;
+    background:rgba(255,255,255,.03);border-radius:10px}
+  .clip{position:relative;flex:none;height:66px;margin-right:2px;border-radius:8px;
+    background:linear-gradient(180deg,#2b2350,#221b3c);border:1px solid rgba(122,92,255,.45);
+    display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:grab}
+  .clip .nm{font-size:11px;color:#cfc6ee;max-width:78%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+  .clip .du{position:absolute;left:8px;bottom:6px;font-size:10px;color:#a99fd0;pointer-events:none}
+  .clip .h{position:absolute;top:0;bottom:0;width:18px;display:flex;align-items:center;justify-content:center;
+    background:rgba(122,92,255,.6);cursor:ew-resize}
+  .clip .h.l{left:0;border-radius:8px 0 0 8px}
+  .clip .h.r{right:0;border-radius:0 8px 8px 0}
+  .clip .h::after{content:"";width:2px;height:22px;background:#fff;opacity:.8;border-radius:1px}
+  .clip.sel{box-shadow:0 0 0 1px var(--purple)}
+  .clip .x{position:absolute;right:1px;top:1px;width:18px;height:18px;border:none;border-radius:50%;
+    background:rgba(0,0,0,.45);color:#fff;font-size:11px;line-height:18px;padding:0;cursor:pointer}
+  .playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.9;pointer-events:none;left:0}
+  .hint{font-size:11px;color:var(--muted);padding:0 14px}
+  .status{font-size:12px;color:var(--muted);padding:6px 14px 10px;min-height:18px}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#241d38;color:#fff;
     padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
   .toast.show{opacity:1}
   body.exporting .stage::after{content:"正在录制导出，请不要切后台";position:absolute;top:10px;left:50%;
     transform:translateX(-50%);background:rgba(122,92,255,.9);padding:6px 12px;border-radius:20px;font-size:12px}
-  @media (max-width:600px){ .row{gap:6px} .clip{min-width:84px} }
 </style>
 </head>
 <body>
@@ -66,7 +72,7 @@
       <small>素材只在本机处理，不上传</small>
     </div>
     <div class="spacer"></div>
-    <input id="fileInput" type="file" accept="video/*,audio/*,image/*" multiple hidden>
+    <input id="fileInput" type="file" accept="video/*" multiple hidden>
     <button class="btn primary" id="importBtn">导入素材</button>
     <button class="btn" id="exportBtn" disabled>导出</button>
   </header>
@@ -76,7 +82,7 @@
       <canvas id="stageCanvas" width="1280" height="720"></canvas>
       <div class="empty" id="emptyHint">
         <b>还没有素材</b>
-        <span>点右上角「导入素材」，选本地视频就能开始剪。</span>
+        <span>点右上角「导入素材」，视频会排到时间线上。</span>
       </div>
     </div>
 
@@ -86,21 +92,12 @@
         <div class="bar"><i id="progressFill"></i></div>
         <button class="btn ghost" id="playBtn">播放</button>
       </div>
-      <div class="strip" id="strip"></div>
-    </div>
-
-    <div class="inspector">
-      <div class="row"><span>入点</span><input type="range" id="inRange" min="0" max="100" value="0" disabled>
-        <strong id="inLabel">00:00</strong></div>
-      <div class="row"><span>出点</span><input type="range" id="outRange" min="0" max="100" value="100" disabled>
-        <strong id="outLabel">00:00</strong></div>
-      <div class="ops">
-        <button class="btn ghost" id="leftBtn" disabled>← 前移</button>
-        <button class="btn ghost" id="rightBtn" disabled>后移 →</button>
-        <button class="btn ghost" id="delBtn" disabled>删除片段</button>
+      <div class="scroll" id="scroll">
+        <div class="track" id="track"><div class="playhead" id="playhead"></div></div>
       </div>
+      <div class="hint">拖片段两端是掐头去尾，拖片段中间换顺序，点空白处定位播放位置。</div>
     </div>
-    <div class="status" id="status">导入视频后，点片段可以调入点出点。</div>
+    <div class="status" id="status">导入视频后就能直接在时间线上剪。</div>
   </main>
 </div>
 <div class="toast" id="toast"></div>
@@ -110,60 +107,51 @@
   'use strict';
   const canvas = document.getElementById('stageCanvas');
   const ctx = canvas.getContext('2d');
-  const strip = document.getElementById('strip');
+  const track = document.getElementById('track');
+  const playhead = document.getElementById('playhead');
   const emptyHint = document.getElementById('emptyHint');
   const statusEl = document.getElementById('status');
   const toastEl = document.getElementById('toast');
   const fileInput = document.getElementById('fileInput');
-  const inRange = document.getElementById('inRange');
-  const outRange = document.getElementById('outRange');
-  const inLabel = document.getElementById('inLabel');
-  const outLabel = document.getElementById('outLabel');
   const timeText = document.getElementById('timeText');
   const progressFill = document.getElementById('progressFill');
   const playBtn = document.getElementById('playBtn');
   const exportBtn = document.getElementById('exportBtn');
-  const leftBtn = document.getElementById('leftBtn');
-  const rightBtn = document.getElementById('rightBtn');
-  const delBtn = document.getElementById('delBtn');
 
-  let clips = [];
-  let selectedId = null;
-  let playing = false;
-  let playStart = 0;
-  let rafId = 0;
-  let exporting = false;
-  let audioCtx = null;
+  const PX = 34;
+  const MIN_LEN = 0.15;
+  const GAP = 2;
+
+  let clips = [], selectedId = null, playing = false, playStart = 0, rafId = 0, exporting = false, audioCtx = null;
+  let drag = null;
 
   const fmt = (s) => {
     if (!isFinite(s) || s < 0) s = 0;
-    const m = Math.floor(s / 60), ss = Math.floor(s % 60);
-    return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   };
-  const toast = (msg) => {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toast.t);
-    toast.t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  const toast = (m) => {
+    toastEl.textContent = m; toastEl.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove('show'), 2200);
   };
-  const setStatus = (msg) => { statusEl.textContent = msg; };
-  const selected = () => clips.find(c => c.id === selectedId) || null;
-  const clipLen = (c) => Math.max(0.05, c.out - c.in);
-  const totalLen = () => clips.reduce((sum, c) => sum + clipLen(c), 0);
+  const setStatus = (m) => { statusEl.textContent = m; };
+  const clipLen = (c) => Math.max(MIN_LEN, c.out - c.in);
+  const totalLen = () => clips.reduce((s, c) => s + clipLen(c), 0);
+  const blockWidth = (c) => Math.max(56, clipLen(c) * PX);
 
   function ensureVideo(clip) {
     if (clip.video) return clip.video;
     const v = document.createElement('video');
-    v.src = clip.url;
-    v.preload = 'auto';
-    v.playsInline = true;
-    v.crossOrigin = 'anonymous';
-    v.muted = false;
-    v.style.position = 'fixed';
-    v.style.left = '-9999px';
-    v.style.width = '2px';
+    v.src = clip.url; v.preload = 'auto'; v.playsInline = true;
+    v.style.position = 'fixed'; v.style.left = '-9999px'; v.style.width = '2px';
     document.body.appendChild(v);
     clip.video = v;
+    v.addEventListener('loadedmetadata', () => {
+      if (isFinite(v.duration) && v.duration > 0 && Math.abs(v.duration - clip.duration) > 0.05) {
+        clip.duration = v.duration;
+        clip.out = Math.min(clip.out, v.duration) || v.duration;
+        renderTrack(); drawFrameAt(0);
+      }
+    });
     return v;
   }
 
@@ -171,128 +159,62 @@
     return new Promise((resolve) => {
       const url = URL.createObjectURL(file);
       const v = document.createElement('video');
-      v.preload = 'metadata';
-      v.playsInline = true;
-      v.src = url;
-      let settled = false;
-      const finish = (failed) => {
-        if (settled) return;
-        settled = true;
-        resolve({ url, duration: Math.max(0, v.duration || 0), failed });
-      };
-      v.onloadedmetadata = () => finish(false);
-      v.onerror = () => finish(true);
-      // 慢设备上 12 秒还读不出元数据才放弃，放弃了后面也会补
-      setTimeout(() => finish(false), 12000);
+      v.preload = 'metadata'; v.playsInline = true; v.src = url;
+      let done = false;
+      const fin = (failed) => { if (done) return; done = true; resolve({ url, duration: v.duration || 0, failed }); };
+      v.onloadedmetadata = () => fin(false);
+      v.onerror = () => fin(true);
+      setTimeout(() => fin(false), 12000);
     });
   }
 
-  function attachMetaFix(clip) {
-    const v = ensureVideo(clip);
-    const fix = () => {
-      if (isFinite(v.duration) && v.duration > 0 && Math.abs(v.duration - clip.duration) > 0.05) {
-        const ratio = clip.duration > 0 ? clip.out / clip.duration : 1;
-        clip.duration = v.duration;
-        clip.out = clip.in + Math.max(0.1, v.duration - clip.in);
-        renderAll();
-        drawFrameAt(clipStartOf(clip));
-        return true;
-      }
-      return false;
-    };
-    ['loadedmetadata', 'durationchange', 'loadeddata'].forEach(ev => v.addEventListener(ev, fix));
-    v.addEventListener('seeked', () => {
-      if (clip.id === selectedId || locate(0) === clip) drawVideoToCanvas(v);
-    });
-    v.addEventListener('error', () => {
-      setStatus('这个视频解不出画面（错误码 ' + (v.error ? v.error.code : '?') + '），换个格式试试');
-    });
-    v.addEventListener('loadeddata', () => { setStatus('素材已就绪，可以调入点出点或直接导出。'); });
-    fix();
-  }
-
-  async function importFiles(fileList) {
-    const files = Array.from(fileList || []).filter(f => f.type.startsWith('video/'));
+  async function importFiles(list) {
+    const files = Array.from(list || []).filter(f => f.type.startsWith('video/'));
     if (!files.length) { toast('只支持视频素材'); return; }
     setStatus('正在读取 ' + files.length + ' 个素材…');
     for (const file of files) {
       const info = await probe(file);
       if (info.failed) { toast(file.name + ' 读不出文件，已跳过'); continue; }
-      const clip = {
-        id: Math.random().toString(36).slice(2),
-        name: file.name,
-        url: info.url,
-        duration: info.duration > 0 ? info.duration : 0.2,
-        in: 0,
-        out: info.duration > 0 ? info.duration : 0.2
-      };
-      clips.push(clip);
-      attachMetaFix(clip);
+      const dur = info.duration > 0 ? info.duration : 0.2;
+      clips.push({ id: Math.random().toString(36).slice(2), name: file.name, url: info.url, duration: dur, in: 0, out: dur });
     }
     selectedId = clips.length ? clips[clips.length - 1].id : null;
     renderAll();
-    setStatus(clips.length ? '已导入 ' + clips.length + ' 个片段，可以拖动入点出点。' : '没有可用的视频');
+    setStatus(clips.length ? '已导入 ' + clips.length + ' 个片段，拖两端就能剪。' : '没有可用的视频');
   }
 
   function renderAll() {
-    renderStrip();
-    renderInspector();
-    updateTimeDisplay(0);
+    renderTrack();
+    renderTime(0);
     exportBtn.disabled = clips.length === 0;
     emptyHint.style.display = clips.length ? 'none' : 'flex';
     if (clips.length) drawFrameAt(0);
   }
 
-  function renderStrip() {
-    strip.innerHTML = '';
-    clips.forEach((c, i) => {
+  function renderTrack() {
+    track.querySelectorAll('.clip').forEach(el => el.remove());
+    clips.forEach((c) => {
       const el = document.createElement('div');
       el.className = 'clip' + (c.id === selectedId ? ' sel' : '');
-      el.innerHTML = '<div class="idx">' + (i + 1) + '</div>'
-        + '<div class="nm"></div><div class="du">' + fmt(clipLen(c)) + ' / ' + fmt(c.duration) + '</div>';
+      el.dataset.id = c.id;
+      el.style.width = blockWidth(c) + 'px';
+      el.innerHTML = '<span class="h l"></span><span class="nm"></span><span class="du"></span>'
+        + '<span class="h r"></span><button class="x" title="删除">✕</button>';
       el.querySelector('.nm').textContent = c.name;
-      el.addEventListener('click', () => { selectedId = c.id; renderAll(); });
-      strip.appendChild(el);
+      el.querySelector('.du').textContent = fmt(clipLen(c));
+      track.appendChild(el);
     });
+    placePlayhead(0);
   }
 
-  function renderInspector() {
-    const c = selected();
-    const has = !!c;
-    inRange.disabled = outRange.disabled = leftBtn.disabled = rightBtn.disabled = delBtn.disabled = !has;
-    if (!has) { inLabel.textContent = outLabel.textContent = '00:00'; return; }
-    const step = 0.05;
-    inRange.min = outRange.min = 0;
-    inRange.max = outRange.max = Math.round(c.duration / step);
-    inRange.value = Math.round(c.in / step);
-    outRange.value = Math.round(c.out / step);
-    inLabel.textContent = fmt(c.in);
-    outLabel.textContent = fmt(c.out);
-  }
+  const blockOf = (id) => track.querySelector('.clip[data-id="' + id + '"]');
 
-  inRange.addEventListener('input', () => {
-    const c = selected(); if (!c || playing) return;
-    const v = Number(inRange.value) * 0.05;
-    c.in = Math.min(v, c.out - 0.1);
-    inLabel.textContent = fmt(c.in);
-    renderStrip(); updateTimeDisplay(clipStartOf(c));
-    drawFrameAt(clipStartOf(c));
-  });
-  outRange.addEventListener('input', () => {
-    const c = selected(); if (!c || playing) return;
-    const v = Number(outRange.value) * 0.05;
-    c.out = Math.max(v, c.in + 0.1);
-    outLabel.textContent = fmt(c.out);
-    renderStrip();
-  });
-
-  function clipStartOf(target) {
-    let acc = 0;
-    for (const c of clips) {
-      if (c === target) return acc;
-      acc += clipLen(c);
-    }
-    return 0;
+  function placePlayhead(t) { playhead.style.left = Math.round(t * PX) + 'px'; }
+  function renderTime(t) {
+    const total = totalLen();
+    timeText.textContent = fmt(t) + ' / ' + fmt(total);
+    progressFill.style.width = total > 0 ? Math.min(100, t / total * 100) + '%' : '0%';
+    placePlayhead(t);
   }
 
   function locate(t) {
@@ -304,37 +226,24 @@
     }
     return null;
   }
-
   function drawVideoToCanvas(v) {
     const cw = canvas.width, ch = canvas.height;
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, cw, ch);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch);
     if (!v || !v.videoWidth) return;
-    const scale = Math.min(cw / v.videoWidth, ch / v.videoHeight);
-    const w = v.videoWidth * scale, h = v.videoHeight * scale;
+    const s = Math.min(cw / v.videoWidth, ch / v.videoHeight);
+    const w = v.videoWidth * s, h = v.videoHeight * s;
     ctx.drawImage(v, (cw - w) / 2, (ch - h) / 2, w, h);
   }
-
-  function seekClip(clip, localTime) {
+  function seekClip(clip, local) {
     const v = ensureVideo(clip);
-    const target = Math.min(clip.out - 0.02, clip.in + localTime);
-    if (Math.abs(v.currentTime - target) > 0.05) {
-      try { v.currentTime = target; } catch (e) {}
-    }
+    const target = Math.min(clip.out - 0.02, clip.in + local);
+    if (Math.abs(v.currentTime - target) > 0.04) { try { v.currentTime = target; } catch (e) {} }
     return v;
   }
-
   function drawFrameAt(t) {
     const hit = locate(Math.min(t, Math.max(0, totalLen() - 0.001)));
     if (!hit) return;
-    const v = seekClip(hit.clip, hit.local);
-    drawVideoToCanvas(v);
-  }
-
-  function updateTimeDisplay(t) {
-    const total = totalLen();
-    timeText.textContent = fmt(t) + ' / ' + fmt(total);
-    progressFill.style.width = total > 0 ? Math.min(100, (t / total) * 100) + '%' : '0%';
+    drawVideoToCanvas(seekClip(hit.clip, hit.local));
   }
 
   function loop() {
@@ -342,84 +251,118 @@
     const elapsed = (performance.now() - playStart) / 1000;
     const total = totalLen();
     if (elapsed >= total) {
-      stopPlayback();
-      drawFrameAt(total - 0.001);
-      updateTimeDisplay(total);
-      return;
+      playing = false; cancelAnimationFrame(rafId); playBtn.textContent = '播放';
+      clips.forEach(c => c.video && c.video.pause());
+      drawFrameAt(total - 0.001); renderTime(total); return;
     }
     const hit = locate(elapsed);
     if (hit) {
       const v = ensureVideo(hit.clip);
-      const local = hit.local;
-      const want = hit.clip.in + local;
+      const want = hit.clip.in + hit.local;
       if (Math.abs(v.currentTime - want) > 0.25) { try { v.currentTime = want; } catch (e) {} }
-      if (v.paused && hit.clip.out - hit.clip.in > 0.2) { v.play().catch(() => {}); }
+      if (v.paused) v.play().catch(() => {});
       drawVideoToCanvas(v);
     }
-    updateTimeDisplay(elapsed);
+    renderTime(elapsed);
     rafId = requestAnimationFrame(loop);
-  }
-
-  function pauseOthers(keep) {
-    clips.forEach(c => {
-      if (c !== keep && c.video && !c.video.paused) c.video.pause();
-    });
-  }
-
-  function startPlayback() {
-    if (!clips.length) return;
-    clips.forEach(c => { c.video && c.video.pause(); });
-    playing = true;
-    playStart = performance.now();
-    playBtn.textContent = '暂停';
-    rafId = requestAnimationFrame(loop);
-  }
-
-  function stopPlayback() {
-    playing = false;
-    cancelAnimationFrame(rafId);
-    playBtn.textContent = '播放';
-    pauseOthers(null);
   }
 
   playBtn.addEventListener('click', () => {
-    if (playing) { stopPlayback(); return; }
     if (!clips.length) { toast('先导入素材'); return; }
-    startPlayback();
-  });
-
-  leftBtn.addEventListener('click', () => {
-    const i = clips.findIndex(c => c.id === selectedId);
-    if (i > 0) { [clips[i - 1], clips[i]] = [clips[i], clips[i - 1]]; renderAll(); }
-  });
-  rightBtn.addEventListener('click', () => {
-    const i = clips.findIndex(c => c.id === selectedId);
-    if (i >= 0 && i < clips.length - 1) { [clips[i + 1], clips[i]] = [clips[i], clips[i + 1]]; renderAll(); }
-  });
-  delBtn.addEventListener('click', () => {
-    const i = clips.findIndex(c => c.id === selectedId);
-    if (i < 0) return;
-    const c = clips[i];
-    if (c.video) { try { c.video.pause(); c.video.remove(); } catch (e) {} }
-    URL.revokeObjectURL(c.url);
-    clips.splice(i, 1);
-    selectedId = clips.length ? clips[Math.min(i, clips.length - 1)].id : null;
-    renderAll();
+    if (playing) {
+      playing = false; cancelAnimationFrame(rafId); playBtn.textContent = '播放';
+      clips.forEach(c => c.video && c.video.pause()); return;
+    }
+    clips.forEach(c => c.video && c.video.pause());
+    playing = true; playStart = performance.now(); playBtn.textContent = '暂停';
+    rafId = requestAnimationFrame(loop);
   });
 
   document.getElementById('importBtn').addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', () => { importFiles(fileInput.files); fileInput.value = ''; });
 
+  // ---------- 时间线拖拽剪 ----------
+  function trackXToTime(clientX) {
+    const rect = track.getBoundingClientRect();
+    return Math.max(0, (clientX - rect.left) / PX);
+  }
+
+  track.addEventListener('pointerdown', (e) => {
+    if (exporting) return;
+    const block = e.target.closest('.clip');
+    if (block && e.target.closest('.x')) {
+      const i = clips.findIndex(c => c.id === block.dataset.id);
+      const c = clips[i];
+      if (c.video) { try { c.video.pause(); c.video.remove(); } catch (err) {} }
+      URL.revokeObjectURL(c.url);
+      clips.splice(i, 1);
+      selectedId = clips.length ? clips[Math.min(i, clips.length - 1)].id : null;
+      renderAll(); return;
+    }
+    if (block) {
+      const c = clips.find(x => x.id === block.dataset.id);
+      selectedId = c.id;
+      track.querySelectorAll('.clip').forEach(el => el.classList.toggle('sel', el === block));
+      const h = e.target.closest('.h');
+      drag = {
+        id: c.id, clip: c, startX: e.clientX, block,
+        mode: h ? (h.classList.contains('l') ? 'in' : 'out') : 'move',
+        origIn: c.in, origOut: c.out
+      };
+      try { block.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+      return;
+    }
+    const t = Math.min(totalLen(), trackXToTime(e.clientX));
+    drawFrameAt(t); renderTime(t);
+  });
+
+  track.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const c = drag.clip;
+    const delta = (e.clientX - drag.startX) / PX;
+    if (drag.mode === 'in') {
+      c.in = Math.max(0, Math.min(c.out - MIN_LEN, drag.origIn + delta));
+      drag.block.style.width = blockWidth(c) + 'px';
+      drag.block.querySelector('.du').textContent = fmt(clipLen(c));
+      drawVideoToCanvas(seekClip(c, 0));
+      renderTime(0);
+    } else if (drag.mode === 'out') {
+      c.out = Math.min(c.duration, Math.max(c.in + MIN_LEN, drag.origOut + delta));
+      drag.block.style.width = blockWidth(c) + 'px';
+      drag.block.querySelector('.du').textContent = fmt(clipLen(c));
+      drawVideoToCanvas(seekClip(c, clipLen(c)));
+      renderTime(0);
+    } else {
+      drag.moveX = e.clientX;
+    }
+  });
+
+  track.addEventListener('pointerup', () => {
+    if (!drag) return;
+    if (drag.mode === 'move' && drag.moveX != null && Math.abs(drag.moveX - drag.startX) > 8) {
+      const t = trackXToTime(drag.moveX);
+      let acc = 0, target = clips.length - 1;
+      for (let i = 0; i < clips.length; i++) {
+        const len = clipLen(clips[i]);
+        if (t < acc + len / 2) { target = i; break; }
+        acc += len;
+      }
+      const from = clips.findIndex(x => x.id === drag.id);
+      if (from >= 0) {
+        const [item] = clips.splice(from, 1);
+        clips.splice(target > from ? target - 1 : target, 0, item);
+        renderTrack(); renderTime(0); drawFrameAt(0);
+      }
+    }
+    drag = null;
+  });
+  track.addEventListener('pointercancel', () => { drag = null; });
+
+  // ---------- 导出 ----------
   function pickMime() {
     if (!('MediaRecorder' in window)) return null;
-    const candidates = [
-      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-      'video/mp4',
-      'video/webm;codecs=vp9,opus',
-      'video/webm;codecs=vp8,opus',
-      'video/webm'
-    ];
-    for (const m of candidates) {
+    for (const m of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']) {
       try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {}
     }
     return null;
@@ -429,10 +372,11 @@
     const v = ensureVideo(clip);
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (!clip.srcNode) {
+      if (!clip.destNode) {
         clip.srcNode = audioCtx.createMediaElementSource(v);
-        clip.srcNode.connect(clip.destNode = audioCtx.createMediaStreamDestination());
-        clip.destNode.connect(audioCtx.destination);
+        clip.destNode = audioCtx.createMediaStreamDestination();
+        clip.srcNode.connect(clip.destNode);
+        clip.srcNode.connect(audioCtx.destination);
       }
     } catch (e) {}
     return clip.destNode;
@@ -441,39 +385,33 @@
   async function exportVideo() {
     if (!clips.length || exporting) return;
     const mime = pickMime();
-    if (!mime) { toast('这个浏览器不支持录制导出，建议用 Chrome'); return; }
+    if (!mime) { toast('这个浏览器不支持录制导出'); return; }
     if (audioCtx && audioCtx.state === 'suspended') { try { await audioCtx.resume(); } catch (e) {} }
 
     exporting = true;
     document.body.classList.add('exporting');
-    exportBtn.disabled = true;
-    playBtn.disabled = true;
-    setStatus('正在录制导出，视频会按 1 倍速走一遍…');
+    exportBtn.disabled = true; playBtn.disabled = true;
+    setStatus('正在录制导出，按 1 倍速走一遍…');
 
     const fps = 30;
-    const canvasStream = canvas.captureStream(fps);
-    const audioTracks = [];
+    const stream = canvas.captureStream(0);      // 手动送帧，WebView 里更稳
+    const vTrack = stream.getVideoTracks()[0];
     clips.forEach(c => {
       const dest = attachAudio(c);
-      dest.stream.getAudioTracks().forEach(t => audioTracks.push(t));
+      dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
     });
-    audioTracks.forEach(t => canvasStream.addTrack(t));
 
-    const recorder = new MediaRecorder(canvasStream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+    const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
     const chunks = [];
     recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    const finished = new Promise((res) => { recorder.onstop = () => res(new Blob(chunks, { type: mime })); });
 
-    const finished = new Promise((resolve) => {
-      recorder.onstop = () => resolve(new Blob(chunks, { type: mime }));
-    });
-
-    clips.forEach(c => { c.video && c.video.pause(); });
+    clips.forEach(c => c.video && c.video.pause());
     recorder.start(1000);
     const recStart = performance.now();
     const total = totalLen();
 
     await new Promise((resolve) => {
-      // 用定时器推进，不用 rAF：WebView / 切后台时 rAF 会被限流，会录成空文件
       const step = () => {
         const t = (performance.now() - recStart) / 1000;
         if (t >= total) { resolve(); return; }
@@ -485,20 +423,21 @@
           if (v.paused) v.play().catch(() => {});
           drawVideoToCanvas(v);
         }
-        updateTimeDisplay(t);
+        if (vTrack && vTrack.requestFrame) { try { vTrack.requestFrame(); } catch (e) {} }
+        renderTime(t);
       };
       const timer = setInterval(step, Math.round(1000 / fps));
       const guard = setInterval(() => {
-        if ((performance.now() - recStart) / 1000 >= total + 0.5) {
+        if ((performance.now() - recStart) / 1000 >= total + 0.6) {
           clearInterval(timer); clearInterval(guard); resolve();
         }
       }, 200);
-      setTimeout(() => { clearInterval(timer); clearInterval(guard); resolve(); }, (total + 1) * 1000);
+      setTimeout(() => { clearInterval(timer); clearInterval(guard); resolve(); }, (total + 1.5) * 1000);
     });
 
     recorder.stop();
     const blob = await finished;
-    clips.forEach(c => { c.video && c.video.pause(); });
+    clips.forEach(c => c.video && c.video.pause());
 
     const ext = mime.includes('mp4') ? 'mp4' : 'webm';
     const name = '聚合剪辑_' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + '.' + ext;
@@ -506,7 +445,7 @@
     let saved = null;
     if (window.JuheBridge && typeof window.JuheBridge.beginSave === 'function') {
       saved = await saveToAndroid(blob, name, mime);
-    } else {
+    } else if (blob.size > 0) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -515,50 +454,35 @@
 
     exporting = false;
     document.body.classList.remove('exporting');
-    exportBtn.disabled = false;
-    playBtn.disabled = false;
-    if (saved && !saved.ok) {
-      setStatus('导出失败：' + saved.msg);
-      toast('导出失败，见下方提示');
-      return;
-    }
-    setStatus('导出完成：' + name + '（' + (blob.size / 1048576).toFixed(1) + ' MB）'
-      + (saved ? '，已存到相册 Movies/聚合剪辑' : ''));
+    exportBtn.disabled = false; playBtn.disabled = false;
+
+    if (blob.size < 4096) { setStatus('导出没成功：只拿到 ' + blob.size + ' 字节'); return; }
+    if (saved && !saved.ok) { setStatus('导出失败：' + saved.msg); return; }
+    setStatus('导出完成：' + name + '（' + (blob.size / 1048576).toFixed(1) + ' MB）' + (saved ? '，已存到相册 Movies/聚合剪辑' : ''));
     toast(saved ? '已保存到相册' : '已导出 ' + name);
   }
 
   async function saveToAndroid(blob, name, mime) {
     try {
-      const begin = window.JuheBridge.beginSave(name, mime);
-      if (begin !== 'ok') return { ok: false, msg: '初始化失败 ' + begin };
+      if (window.JuheBridge.beginSave(name, mime) !== 'ok') return { ok: false, msg: '初始化失败' };
       const CHUNK = 512 * 1024;
       let pos = 0;
       while (pos < blob.size) {
         const buf = await blob.slice(pos, pos + CHUNK).arrayBuffer();
         const bytes = new Uint8Array(buf);
         let bin = '';
-        for (let i = 0; i < bytes.length; i += 8192) {
-          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
-        }
-        if (!window.JuheBridge.appendChunk(btoa(bin))) {
-          return { ok: false, msg: '写入中断' };
-        }
+        for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+        if (!window.JuheBridge.appendChunk(btoa(bin))) return { ok: false, msg: '写入中断' };
         pos += CHUNK;
-        setStatus('正在存到相册 ' + Math.min(100, Math.round(pos / blob.size * 100)) + '%');
+        setStatus('正在存到相册 ' + Math.round(pos / blob.size * 100) + '%');
       }
       const end = window.JuheBridge.endSave(name, mime);
-      if (end === 'ok' || end.indexOf('ok:') === 0) return { ok: true };
-      return { ok: false, msg: end };
-    } catch (e) {
-      return { ok: false, msg: String(e) };
-    }
+      return (end === 'ok' || String(end).indexOf('ok:') === 0) ? { ok: true } : { ok: false, msg: end };
+    } catch (e) { return { ok: false, msg: String(e) }; }
   }
 
   exportBtn.addEventListener('click', exportVideo);
-
-  window.addEventListener('beforeunload', (e) => {
-    if (clips.length) { e.preventDefault(); e.returnValue = ''; }
-  });
+  window.addEventListener('beforeunload', (e) => { if (clips.length) { e.preventDefault(); e.returnValue = ''; } });
 
   renderAll();
 })();
