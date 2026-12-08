@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0e0c13">
+<title>聚合剪辑 在线版</title>
+<style>
+  :root{
+    --bg:#0e0c13; --panel:#171320; --panel-2:#1e1930; --line:rgba(255,255,255,.1);
+    --text:#f3f0f8; --muted:#a39caf; --purple:#7a5cff; --purple-soft:#2a2140; --lime:#d9ff7a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+  header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);
+    background:rgba(14,12,19,.9);position:sticky;top:0;z-index:5}
+  header .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#7a5cff,#b18cff);
+    display:flex;align-items:center;justify-content:center;font-size:15px}
+  header b{font-size:15px;letter-spacing:.04em}
+  header small{color:var(--muted);font-size:11px}
+  header .spacer{flex:1}
+  .btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;
+    padding:8px 12px;font-size:13px;cursor:pointer}
+  .btn.primary{background:var(--purple);border-color:transparent;color:#fff}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  main{flex:1;display:flex;flex-direction:column;min-height:0}
+  .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;position:relative}
+  canvas{max-width:100%;max-height:100%;background:#000}
+  .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;color:var(--muted);text-align:center;padding:20px}
+  .empty b{color:var(--text);font-size:16px}
+  .timeline{border-top:1px solid var(--line);background:var(--panel);padding:8px 12px 12px}
+  .tl-head{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .tl-head .bar{flex:1;height:3px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
+  .tl-head .bar i{display:block;height:100%;width:0;background:var(--purple)}
+  .strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .clip{flex:none;min-width:96px;max-width:190px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel-2);padding:8px;cursor:pointer;position:relative}
+  .clip.sel{border-color:var(--purple);box-shadow:0 0 0 1px var(--purple)}
+  .clip .nm{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .clip .du{font-size:11px;color:var(--muted);margin-top:2px}
+  .clip .idx{position:absolute;top:6px;right:8px;font-size:10px;color:var(--muted)}
+  .inspector{border-top:1px solid var(--line);background:var(--panel);padding:10px 14px}
+  .row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:12px;color:var(--muted)}
+  .row input[type=range]{flex:1}
+  .row strong{color:var(--text);font-weight:500;min-width:46px;text-align:right}
+  .ops{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .status{font-size:12px;color:var(--muted);padding:0 14px 10px;min-height:18px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#241d38;color:#fff;
+    padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+  .toast.show{opacity:1}
+  body.exporting .stage::after{content:"正在录制导出，请不要切后台";position:absolute;top:10px;left:50%;
+    transform:translateX(-50%);background:rgba(122,92,255,.9);padding:6px 12px;border-radius:20px;font-size:12px}
+  @media (max-width:600px){ .row{gap:6px} .clip{min-width:84px} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">✂</div>
+    <div>
+      <div><b>聚合剪辑</b> <small>在线版</small></div>
+      <small>素材只在本机处理，不上传</small>
+    </div>
+    <div class="spacer"></div>
+    <input id="fileInput" type="file" accept="video/*,audio/*,image/*" multiple hidden>
+    <button class="btn primary" id="importBtn">导入素材</button>
+    <button class="btn" id="exportBtn" disabled>导出</button>
+  </header>
+
+  <main>
+    <div class="stage">
+      <canvas id="stageCanvas" width="1280" height="720"></canvas>
+      <div class="empty" id="emptyHint">
+        <b>还没有素材</b>
+        <span>点右上角「导入素材」，选本地视频就能开始剪。</span>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-head">
+        <span id="timeText">00:00 / 00:00</span>
+        <div class="bar"><i id="progressFill"></i></div>
+        <button class="btn ghost" id="playBtn">播放</button>
+      </div>
+      <div class="strip" id="strip"></div>
+    </div>
+
+    <div class="inspector">
+      <div class="row"><span>入点</span><input type="range" id="inRange" min="0" max="100" value="0" disabled>
+        <strong id="inLabel">00:00</strong></div>
+      <div class="row"><span>出点</span><input type="range" id="outRange" min="0" max="100" value="100" disabled>
+        <strong id="outLabel">00:00</strong></div>
+      <div class="ops">
+        <button class="btn ghost" id="leftBtn" disabled>← 前移</button>
+        <button class="btn ghost" id="rightBtn" disabled>后移 →</button>
+        <button class="btn ghost" id="delBtn" disabled>删除片段</button>
+      </div>
+    </div>
+    <div class="status" id="status">导入视频后，点片段可以调入点出点。</div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('stageCanvas');
+  const ctx = canvas.getContext('2d');
+  const strip = document.getElementById('strip');
+  const emptyHint = document.getElementById('emptyHint');
+  const statusEl = document.getElementById('status');
+  const toastEl = document.getElementById('toast');
+  const fileInput = document.getElementById('fileInput');
+  const inRange = document.getElementById('inRange');
+  const outRange = document.getElementById('outRange');
+  const inLabel = document.getElementById('inLabel');
+  const outLabel = document.getElementById('outLabel');
+  const timeText = document.getElementById('timeText');
+  const progressFill = document.getElementById('progressFill');
+  const playBtn = document.getElementById('playBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  const leftBtn = document.getElementById('leftBtn');
+  const rightBtn = document.getElementById('rightBtn');
+  const delBtn = document.getElementById('delBtn');
+
+  let clips = [];
+  let selectedId = null;
+  let playing = false;
+  let playStart = 0;
+  let rafId = 0;
+  let exporting = false;
+  let audioCtx = null;
+
+  const fmt = (s) => {
+    if (!isFinite(s) || s < 0) s = 0;
+    const m = Math.floor(s / 60), ss = Math.floor(s % 60);
+    return String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  };
+  const toast = (msg) => {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  };
+  const setStatus = (msg) => { statusEl.textContent = msg; };
+  const selected = () => clips.find(c => c.id === selectedId) || null;
+  const clipLen = (c) => Math.max(0.05, c.out - c.in);
+  const totalLen = () => clips.reduce((sum, c) => sum + clipLen(c), 0);
+
+  function ensureVideo(clip) {
+    if (clip.video) return clip.video;
+    const v = document.createElement('video');
+    v.src = clip.url;
+    v.preload = 'auto';
+    v.playsInline = true;
+    v.crossOrigin = 'anonymous';
+    v.muted = false;
+    v.style.position = 'fixed';
+    v.style.left = '-9999px';
+    v.style.width = '2px';
+    document.body.appendChild(v);
+    clip.video = v;
+    return v;
+  }
+
+  function probe(file) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(file);
+      const v = document.createElement('video');
+      v.preload = 'metadata';
+      v.src = url;
+      const done = () => resolve({ url, duration: Math.max(0.2, v.duration || 0) });
+      v.onloadedmetadata = done;
+      v.onerror = () => resolve({ url, duration: 0, failed: true });
+      setTimeout(done, 4000);
+    });
+  }
+
+  async function importFiles(fileList) {
+    const files = Array.from(fileList || []).filter(f => f.type.startsWith('video/'));
+    if (!files.length) { toast('只支持视频素材'); return; }
+    setStatus('正在读取 ' + files.length + ' 个素材…');
+    for (const file of files) {
+      const info = await probe(file);
+      if (info.failed || info.duration <= 0) { toast(file.name + ' 读不出时长，已跳过'); continue; }
+      clips.push({
+        id: Math.random().toString(36).slice(2),
+        name: file.name,
+        url: info.url,
+        duration: info.duration,
+        in: 0,
+        out: info.duration
+      });
+    }
+    selectedId = clips.length ? clips[clips.length - 1].id : null;
+    renderAll();
+    setStatus(clips.length ? '已导入 ' + clips.length + ' 个片段，可以拖动入点出点。' : '没有可用的视频');
+  }
+
+  function renderAll() {
+    renderStrip();
+    renderInspector();
+    updateTimeDisplay(0);
+    exportBtn.disabled = clips.length === 0;
+    emptyHint.style.display = clips.length ? 'none' : 'flex';
+    if (clips.length) drawFrameAt(0);
+  }
+
+  function renderStrip() {
+    strip.innerHTML = '';
+    clips.forEach((c, i) => {
+      const el = document.createElement('div');
+      el.className = 'clip' + (c.id === selectedId ? ' sel' : '');
+      el.innerHTML = '<div class="idx">' + (i + 1) + '</div>'
+        + '<div class="nm"></div><div class="du">' + fmt(clipLen(c)) + ' / ' + fmt(c.duration) + '</div>';
+      el.querySelector('.nm').textContent = c.name;
+      el.addEventListener('click', () => { selectedId = c.id; renderAll(); });
+      strip.appendChild(el);
+    });
+  }
+
+  function renderInspector() {
+    const c = selected();
+    const has = !!c;
+    inRange.disabled = outRange.disabled = leftBtn.disabled = rightBtn.disabled = delBtn.disabled = !has;
+    if (!has) { inLabel.textContent = outLabel.textContent = '00:00'; return; }
+    const step = 0.05;
+    inRange.min = outRange.min = 0;
+    inRange.max = outRange.max = Math.round(c.duration / step);
+    inRange.value = Math.round(c.in / step);
+    outRange.value = Math.round(c.out / step);
+    inLabel.textContent = fmt(c.in);
+    outLabel.textContent = fmt(c.out);
+  }
+
+  inRange.addEventListener('input', () => {
+    const c = selected(); if (!c || playing) return;
+    const v = Number(inRange.value) * 0.05;
+    c.in = Math.min(v, c.out - 0.1);
+    inLabel.textContent = fmt(c.in);
+    renderStrip(); updateTimeDisplay(clipStartOf(c));
+    drawFrameAt(clipStartOf(c));
+  });
+  outRange.addEventListener('input', () => {
+    const c = selected(); if (!c || playing) return;
+    const v = Number(outRange.value) * 0.05;
+    c.out = Math.max(v, c.in + 0.1);
+    outLabel.textContent = fmt(c.out);
+    renderStrip();
+  });
+
+  function clipStartOf(target) {
+    let acc = 0;
+    for (const c of clips) {
+      if (c === target) return acc;
+      acc += clipLen(c);
+    }
+    return 0;
+  }
+
+  function locate(t) {
+    let acc = 0;
+    for (let i = 0; i < clips.length; i++) {
+      const len = clipLen(clips[i]);
+      if (t < acc + len || i === clips.length - 1) return { clip: clips[i], index: i, local: Math.max(0, t - acc) };
+      acc += len;
+    }
+    return null;
+  }
+
+  function drawVideoToCanvas(v) {
+    const cw = canvas.width, ch = canvas.height;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, cw, ch);
+    if (!v || !v.videoWidth) return;
+    const scale = Math.min(cw / v.videoWidth, ch / v.videoHeight);
+    const w = v.videoWidth * scale, h = v.videoHeight * scale;
+    ctx.drawImage(v, (cw - w) / 2, (ch - h) / 2, w, h);
+  }
+
+  function seekClip(clip, localTime) {
+    const v = ensureVideo(clip);
+    const target = Math.min(clip.out - 0.02, clip.in + localTime);
+    if (Math.abs(v.currentTime - target) > 0.05) {
+      try { v.currentTime = target; } catch (e) {}
+    }
+    return v;
+  }
+
+  function drawFrameAt(t) {
+    const hit = locate(Math.min(t, Math.max(0, totalLen() - 0.001)));
+    if (!hit) return;
+    const v = seekClip(hit.clip, hit.local);
+    drawVideoToCanvas(v);
+  }
+
+  function updateTimeDisplay(t) {
+    const total = totalLen();
+    timeText.textContent = fmt(t) + ' / ' + fmt(total);
+    progressFill.style.width = total > 0 ? Math.min(100, (t / total) * 100) + '%' : '0%';
+  }
+
+  function loop() {
+    if (!playing) return;
+    const elapsed = (performance.now() - playStart) / 1000;
+    const total = totalLen();
+    if (elapsed >= total) {
+      stopPlayback();
+      drawFrameAt(total - 0.001);
+      updateTimeDisplay(total);
+      return;
+    }
+    const hit = locate(elapsed);
+    if (hit) {
+      const v = ensureVideo(hit.clip);
+      const local = hit.local;
+      const want = hit.clip.in + local;
+      if (Math.abs(v.currentTime - want) > 0.25) { try { v.currentTime = want; } catch (e) {} }
+      if (v.paused && hit.clip.out - hit.clip.in > 0.2) { v.play().catch(() => {}); }
+      drawVideoToCanvas(v);
+    }
+    updateTimeDisplay(elapsed);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function pauseOthers(keep) {
+    clips.forEach(c => {
+      if (c !== keep && c.video && !c.video.paused) c.video.pause();
+    });
+  }
+
+  function startPlayback() {
+    if (!clips.length) return;
+    clips.forEach(c => { c.video && c.video.pause(); });
+    playing = true;
+    playStart = performance.now();
+    playBtn.textContent = '暂停';
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function stopPlayback() {
+    playing = false;
+    cancelAnimationFrame(rafId);
+    playBtn.textContent = '播放';
+    pauseOthers(null);
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (playing) { stopPlayback(); return; }
+    if (!clips.length) { toast('先导入素材'); return; }
+    startPlayback();
+  });
+
+  leftBtn.addEventListener('click', () => {
+    const i = clips.findIndex(c => c.id === selectedId);
+    if (i > 0) { [clips[i - 1], clips[i]] = [clips[i], clips[i - 1]]; renderAll(); }
+  });
+  rightBtn.addEventListener('click', () => {
+    const i = clips.findIndex(c => c.id === selectedId);
+    if (i >= 0 && i < clips.length - 1) { [clips[i + 1], clips[i]] = [clips[i], clips[i + 1]]; renderAll(); }
+  });
+  delBtn.addEventListener('click', () => {
+    const i = clips.findIndex(c => c.id === selectedId);
+    if (i < 0) return;
+    const c = clips[i];
+    if (c.video) { try { c.video.pause(); c.video.remove(); } catch (e) {} }
+    URL.revokeObjectURL(c.url);
+    clips.splice(i, 1);
+    selectedId = clips.length ? clips[Math.min(i, clips.length - 1)].id : null;
+    renderAll();
+  });
+
+  document.getElementById('importBtn').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => { importFiles(fileInput.files); fileInput.value = ''; });
+
+  function pickMime() {
+    if (!('MediaRecorder' in window)) return null;
+    const candidates = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4',
+      'video/webm;codecs=vp9,opus',
+      'video/webm;codecs=vp8,opus',
+      'video/webm'
+    ];
+    for (const m of candidates) {
+      try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {}
+    }
+    return null;
+  }
+
+  function attachAudio(clip) {
+    const v = ensureVideo(clip);
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!clip.srcNode) {
+        clip.srcNode = audioCtx.createMediaElementSource(v);
+        clip.srcNode.connect(clip.destNode = audioCtx.createMediaStreamDestination());
+        clip.destNode.connect(audioCtx.destination);
+      }
+    } catch (e) {}
+    return clip.destNode;
+  }
+
+  async function exportVideo() {
+    if (!clips.length || exporting) return;
+    const mime = pickMime();
+    if (!mime) { toast('这个浏览器不支持录制导出，建议用 Chrome'); return; }
+    if (audioCtx && audioCtx.state === 'suspended') { try { await audioCtx.resume(); } catch (e) {} }
+
+    exporting = true;
+    document.body.classList.add('exporting');
+    exportBtn.disabled = true;
+    playBtn.disabled = true;
+    setStatus('正在录制导出，视频会按 1 倍速走一遍…');
+
+    const fps = 30;
+    const canvasStream = canvas.captureStream(fps);
+    const audioTracks = [];
+    clips.forEach(c => {
+      const dest = attachAudio(c);
+      dest.stream.getAudioTracks().forEach(t => audioTracks.push(t));
+    });
+    audioTracks.forEach(t => canvasStream.addTrack(t));
+
+    const recorder = new MediaRecorder(canvasStream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+    const chunks = [];
+    recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+
+    const finished = new Promise((resolve) => {
+      recorder.onstop = () => resolve(new Blob(chunks, { type: mime }));
+    });
+
+    clips.forEach(c => { c.video && c.video.pause(); });
+    recorder.start(1000);
+    const recStart = performance.now();
+    const total = totalLen();
+
+    await new Promise((resolve) => {
+      const step = () => {
+        const t = (performance.now() - recStart) / 1000;
+        if (t >= total) { resolve(); return; }
+        const hit = locate(t);
+        if (hit) {
+          const v = ensureVideo(hit.clip);
+          const want = hit.clip.in + hit.local;
+          if (Math.abs(v.currentTime - want) > 0.25) { try { v.currentTime = want; } catch (e) {} }
+          if (v.paused) v.play().catch(() => {});
+          drawVideoToCanvas(v);
+        }
+        updateTimeDisplay(t);
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+
+    recorder.stop();
+    const blob = await finished;
+    clips.forEach(c => { c.video && c.video.pause(); });
+
+    const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+    const name = '聚合剪辑_' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + '.' + ext;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+
+    exporting = false;
+    document.body.classList.remove('exporting');
+    exportBtn.disabled = false;
+    playBtn.disabled = false;
+    setStatus('导出完成：' + name + '（' + (blob.size / 1048576).toFixed(1) + ' MB）');
+    toast('已导出 ' + name);
+  }
+
+  exportBtn.addEventListener('click', exportVideo);
+
+  window.addEventListener('beforeunload', (e) => {
+    if (clips.length) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
