@@ -204,6 +204,9 @@
     v.addEventListener('seeked', () => {
       if (clip.id === selectedId || locate(0) === clip) drawVideoToCanvas(v);
     });
+    v.addEventListener('error', () => {
+      setStatus('这个视频解不出画面（错误码 ' + (v.error ? v.error.code : '?') + '），换个格式试试');
+    });
     fix();
   }
 
